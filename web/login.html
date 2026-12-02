@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RailReserve — Login &amp; Register</title>
+  <style>
+    :root {
+      --bg: #0f172a; --surface: #1e293b; --surface-alt: #263349;
+      --border: #334155; --text: #f8fafc; --muted: #94a3b8;
+      --primary: #3b82f6; --primary-hover: #2563eb;
+      --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5; padding: 20px;
+    }
+    .container { max-width: 1160px; margin: 0 auto; }
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; padding: 14px 20px; margin-bottom: 24px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    }
+    .brand { font-size: 1.25rem; font-weight: 700; color: var(--text); text-decoration: none; }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; padding: 8px 13px;
+      border-radius: 8px; font-size: 0.88rem; font-weight: 600; transition: 0.15s;
+    }
+    .nav-links a:hover { background: var(--surface-alt); color: var(--text); }
+    .nav-links a.active { background: var(--primary); color: #fff; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px; margin-bottom: 20px;
+    }
+    .card h2 { font-size: 1.2rem; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .stat-card .label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-card .value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.92rem;
+    }
+    button, .btn {
+      display: inline-block; padding: 10px 16px; border: none; border-radius: 8px;
+      background: var(--primary); color: #fff; font-weight: 600; cursor: pointer;
+      font-size: 0.9rem; text-decoration: none; text-align: center;
+    }
+    button:hover, .btn:hover { background: var(--primary-hover); }
+    button.secondary, .btn.secondary { background: var(--surface-alt); border: 1px solid var(--border); }
+    button.danger { background: var(--danger); }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 5px; }
+    .alert { padding: 12px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 0.9rem; display: none; }
+    .alert.error { display: block; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5; }
+    .alert.success { display: block; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); color: #6ee7b7; }
+    .status-CONFIRMED { color: var(--success); font-weight: 700; }
+    .status-RAC { color: var(--warning); font-weight: 700; }
+    .status-WAITLISTED { color: #fb923c; font-weight: 700; }
+    .status-CANCELLED { color: var(--danger); font-weight: 700; }
+
+    .auth-wrap { max-width: 520px; margin: 20px auto; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar">
+      <a class="brand" href="/">RailReserve</a>
+      <div class="nav-links">
+        <a href="/">Home Menu</a>
+        <a href="/search">Train &amp; Seat Search</a>
+        <a href="/book">Book &amp; Pay</a>
+        <a href="/status">PNR &amp; Live Status</a>
+        <a href="/cancel">Cancel &amp; Refund</a>
+        <span id="authNavSlot" style="display:flex;gap:8px;align-items:center;"></span>
+      </div>
+    </nav>
+
+    <div class="card auth-wrap">
+      <div class="tabs">
+        <button id="tabLogin" onclick="showTab('login')">Login</button>
+        <button id="tabReg" class="secondary" onclick="showTab('register')">Create Account</button>
+      </div>
+      <div id="alertBox" class="alert"></div>
+
+      <div id="loginForm">
+        <h2>Login to Saved Profile</h2>
+        <div class="form-group"><label>Email</label><input type="email" id="loginEmail" value="user@railreserve.in" /></div>
+        <div class="form-group"><label>Password</label><input type="password" id="loginPassword" value="rail123" /></div>
+        <button style="width:100%;" onclick="doLogin()">Login &amp; Open Profile</button>
+        <p style="color:var(--muted); font-size:0.84rem; margin-top:12px;">Demo Account: <code>user@railreserve.in</code> / <code>rail123</code></p>
+      </div>
+
+      <div id="registerForm" style="display:none;">
+        <h2>Create New Passenger Account</h2>
+        <div class="form-group"><label>Full Name</label><input type="text" id="regName" placeholder="e.g. Navneet" /></div>
+        <div class="form-group"><label>Email</label><input type="email" id="regEmail" placeholder="you@example.com" /></div>
+        <div class="form-group"><label>Password (min 4 chars)</label><input type="password" id="regPass" /></div>
+        <div class="form-group"><label>Phone</label><input type="text" id="regPhone" placeholder="+91 9876543210" /></div>
+        <div class="grid-2">
+          <div class="form-group"><label>Age</label><input type="number" id="regAge" value="21" min="1" max="120" /></div>
+          <div class="form-group"><label>Gender</label>
+            <select id="regGender"><option value="M">Male (M)</option><option value="F">Female (F)</option><option value="O">Other (O)</option></select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label>City</label><input type="text" id="regCity" placeholder="Jaipur" /></div>
+          <div class="form-group"><label>Preferred Class</label>
+            <select id="regClass"><option value="SL">Sleeper (SL)</option><option value="AC_3" selected>AC 3-Tier (3A)</option><option value="AC_1">AC First Class (1A)</option></select>
+          </div>
+        </div>
+        <button style="width:100%;" onclick="doRegister()">Register &amp; Open Profile</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    function showTab(tab) {
+      document.getElementById("loginForm").style.display = tab === "login" ? "block" : "none";
+      document.getElementById("registerForm").style.display = tab === "register" ? "block" : "none";
+      document.getElementById("tabLogin").className = tab === "login" ? "" : "secondary";
+      document.getElementById("tabReg").className = tab === "register" ? "" : "secondary";
+      document.getElementById("alertBox").className = "alert";
+    }
+    async function doLogin() {
+      const alertBox = document.getElementById("alertBox");
+      alertBox.className = "alert";
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: document.getElementById("loginEmail").value,
+          password: document.getElementById("loginPassword").value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alertBox.textContent = data.error || "Login failed.";
+        alertBox.className = "alert error";
+        return;
+      }
+      window.location.href = "/profile";
+    }
+    async function doRegister() {
+      const alertBox = document.getElementById("alertBox");
+      alertBox.className = "alert";
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: document.getElementById("regName").value,
+          email: document.getElementById("regEmail").value,
+          password: document.getElementById("regPass").value,
+          phone: document.getElementById("regPhone").value,
+          age: parseInt(document.getElementById("regAge").value, 10) || 0,
+          gender: document.getElementById("regGender").value,
+          city: document.getElementById("regCity").value,
+          preferredClass: document.getElementById("regClass").value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alertBox.textContent = data.error || "Registration failed.";
+        alertBox.className = "alert error";
+        return;
+      }
+      window.location.href = "/profile";
+    }
+  
+    async function syncAuthNav() {
+      const res = await fetch("/api/auth/me", { cache: "no-store" });
+      const data = await res.json();
+      const slot = document.getElementById("authNavSlot");
+      if (!slot) return data;
+      const isProfilePage = window.location.pathname.startsWith("/profile");
+      const isLoginPage = window.location.pathname.startsWith("/login");
+      if (data.loggedIn) {
+        slot.innerHTML = `<a href="/profile" class="${isProfilePage ? 'active' : ''}">Profile (${data.user.fullName})</a><button type="button" class="danger" onclick="doLogout()" style="padding:7px 14px;font-size:0.86rem;">Logout</button>`;
+      } else {
+        slot.innerHTML = `<a href="/login" class="${isLoginPage ? 'active' : ''}" style="${isLoginPage ? '' : 'background:var(--primary);color:#fff;'}">Login</a>`;
+      }
+      return data;
+    }
+    async function doLogout(e) {
+      if (e) e.preventDefault();
+      await fetch("/api/auth/logout", { method: "POST" });
+      window.location.href = "/";
+    }
+    syncAuthNav();
+
+  </script>
+</body>
+</html>

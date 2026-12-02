@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RailReserve — Cancellations &amp; Refunds</title>
+  <style>
+    :root {
+      --bg: #0f172a; --surface: #1e293b; --surface-alt: #263349;
+      --border: #334155; --text: #f8fafc; --muted: #94a3b8;
+      --primary: #3b82f6; --primary-hover: #2563eb;
+      --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5; padding: 20px;
+    }
+    .container { max-width: 1160px; margin: 0 auto; }
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; padding: 14px 20px; margin-bottom: 24px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    }
+    .brand { font-size: 1.25rem; font-weight: 700; color: var(--text); text-decoration: none; }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; padding: 8px 13px;
+      border-radius: 8px; font-size: 0.88rem; font-weight: 600; transition: 0.15s;
+    }
+    .nav-links a:hover { background: var(--surface-alt); color: var(--text); }
+    .nav-links a.active { background: var(--primary); color: #fff; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px; margin-bottom: 20px;
+    }
+    .card h2 { font-size: 1.2rem; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .stat-card .label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-card .value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.92rem;
+    }
+    button, .btn {
+      display: inline-block; padding: 10px 16px; border: none; border-radius: 8px;
+      background: var(--primary); color: #fff; font-weight: 600; cursor: pointer;
+      font-size: 0.9rem; text-decoration: none; text-align: center;
+    }
+    button:hover, .btn:hover { background: var(--primary-hover); }
+    button.secondary, .btn.secondary { background: var(--surface-alt); border: 1px solid var(--border); }
+    button.danger { background: var(--danger); }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 5px; }
+    .pill {
+      display: inline-block; font-size: 0.78rem; padding: 4px 10px; border-radius: 6px;
+      background: rgba(15,23,42,0.7); border: 1px solid var(--border); margin-right: 6px; margin-top: 4px;
+    }
+    .alert { padding: 12px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 0.9rem; display: none; }
+    .alert.error { display: block; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5; }
+    .alert.success { display: block; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); color: #6ee7b7; }
+    .status-CONFIRMED { color: var(--success); font-weight: 700; }
+    .status-RAC { color: var(--warning); font-weight: 700; }
+    .status-WAITLISTED { color: #fb923c; font-weight: 700; }
+    .status-CANCELLED { color: var(--danger); font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 8px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+
+    .row-flex { display: flex; gap: 10px; margin-bottom: 14px; }
+    .refund-preview { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.35); border-radius: 8px; padding: 12px; margin: 12px 0; font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar">
+      <a class="brand" href="/">RailReserve</a>
+      <div class="nav-links">
+        <a href="/">Home Menu</a>
+        <a href="/search">Train &amp; Seat Search</a>
+        <a href="/book">Book &amp; Pay</a>
+        <a href="/status">PNR &amp; Live Status</a>
+        <a href="/cancel" class="active">Cancel &amp; Refund</a>
+        <span id="authNavSlot" style="display:flex;gap:8px;"></span>
+      </div>
+    </nav>
+
+    <div class="card">
+      <h2>Cancellation Fee Policy (By Time Before Departure)</h2>
+      <table>
+        <thead>
+          <tr><th>Time Period Before Departure</th><th>Confirmed (CNF) Fee</th><th>RAC / Waitlisted (WL) Fee</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>More than 48 hours</td><td>10% fee (90% refund)</td><td>5% fee (95% refund)</td></tr>
+          <tr><td>12 to 48 hours</td><td>25% fee (75% refund)</td><td>10% fee (90% refund)</td></tr>
+          <tr><td>4 to 12 hours</td><td>50% fee (50% refund)</td><td>15% fee (85% refund)</td></tr>
+          <tr><td>Less than 4 hours (Chart Prepared)</td><td>100% fee (0% refund)</td><td>20% fee (80% refund)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Manage Ticket: Boarding Change &amp; Cancellation</h2>
+        <div id="alertBox" class="alert"></div>
+        <div class="row-flex">
+          <input type="text" id="pnrInput" placeholder="Enter PNR (e.g. PNR100001)" />
+          <button onclick="loadTicket()">Load Ticket</button>
+        </div>
+        <div id="ticketDetails" style="color:var(--muted);">Load a PNR to change its boarding station or cancel for a time-based refund.</div>
+      </div>
+
+      <div class="card">
+        <h2>All Bookings &amp; Refund Ledger</h2>
+        <div id="allTickets">Loading...</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    let activeTicket = null;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("pnr")) {
+      document.getElementById("pnrInput").value = params.get("pnr");
+      loadTicket();
+    }
+
+    function getFeeRate(status, win) {
+      const cnf = status === "CONFIRMED";
+      if (win === "MORE_THAN_48H") return cnf ? 0.10 : 0.05;
+      if (win === "12_TO_48H") return cnf ? 0.25 : 0.10;
+      if (win === "4_TO_12H") return cnf ? 0.50 : 0.15;
+      if (win === "LESS_THAN_4H") return cnf ? 1.00 : 0.20;
+      return cnf ? 0.10 : 0.05;
+    }
+
+    function updateRefundPreview() {
+      if (!activeTicket) return;
+      const win = document.getElementById("cancelWindow").value;
+      const rate = getFeeRate(activeTicket.status, win);
+      const fee = Math.round(activeTicket.totalFare * rate * 100) / 100;
+      const refund = Math.max(0, Math.round((activeTicket.totalFare - fee) * 100) / 100);
+      document.getElementById("refundPreview").innerHTML =
+        `<strong>Fare Paid:</strong> ₹${activeTicket.totalFare.toFixed(2)} &bull; <strong>Cancellation Fee (${(rate*100).toFixed(0)}%):</strong> ₹${fee.toFixed(2)}<br/><strong>Net Refund:</strong> ₹${refund.toFixed(2)}`;
+    }
+
+    async function loadTicket() {
+      const pnr = document.getElementById("pnrInput").value.trim();
+      if (!pnr) return;
+      const alertBox = document.getElementById("alertBox");
+      alertBox.className = "alert";
+
+      const res = await fetch(`/api/tickets/${encodeURIComponent(pnr)}`);
+      const t = await res.json();
+      const box = document.getElementById("ticketDetails");
+      if (!res.ok) {
+        activeTicket = null;
+        box.innerHTML = "";
+        alertBox.textContent = t.error;
+        alertBox.className = "alert error";
+        return;
+      }
+      activeTicket = t;
+
+      const trainsRes = await fetch("/api/trains");
+      const trains = await trainsRes.json();
+      const train = trains.find(x => x.trainNumber === t.trainNumber);
+      const validStations = train ? train.routeStations.slice(0, -1) : [t.boardingStation];
+
+      box.innerHTML = `
+        <div style="color:var(--text); background:var(--surface-alt); padding:16px; border-radius:10px; border:1px solid var(--border);">
+          <h3>${t.pnr} &mdash; <span class="status-${t.status}">${t.status}</span></h3>
+          <p style="font-size:0.88rem; color:var(--muted); margin:6px 0;">
+            ${t.trainNumber} ${t.trainName} | ${t.source} &rarr; ${t.destination}<br/>
+            Current Boarding: <strong>${t.boardingStation}</strong> | Fare Paid: ₹${t.totalFare.toFixed(2)} (${t.payment.transactionId})
+          </p>
+          ${t.status === "CANCELLED" ? `
+            <div class="alert success" style="display:block; margin-top:10px;">
+              Window: ${t.payment.cancellationWindow} | Fee: ₹${t.payment.cancellationFee.toFixed(2)}<br/>
+              Refund Processed: <strong>₹${t.payment.refundAmount.toFixed(2)}</strong> (Ref ID: ${t.payment.refundId})
+            </div>
+          ` : `
+            <div class="form-group" style="margin-top:14px;">
+              <label>Change Boarding Point</label>
+              <div class="row-flex">
+                <select id="newBoarding">
+                  ${validStations.map(s => `<option value="${s}" ${s===t.boardingStation?"selected":""}>${s}</option>`).join("")}
+                </select>
+                <button class="secondary" onclick="updateBoarding('${t.pnr}')">Update</button>
+              </div>
+            </div>
+            <div class="form-group" style="margin-top:14px;">
+              <label>Time Before Departure (for Cancellation Fee)</label>
+              <select id="cancelWindow" onchange="updateRefundPreview()">
+                <option value="MORE_THAN_48H">More than 48 hours before departure</option>
+                <option value="12_TO_48H">12 to 48 hours before departure</option>
+                <option value="4_TO_12H">4 to 12 hours before departure</option>
+                <option value="LESS_THAN_4H">Less than 4 hours before departure</option>
+              </select>
+            </div>
+            <div class="refund-preview" id="refundPreview"></div>
+            <button class="danger" style="width:100%;" onclick="cancelTicket('${t.pnr}')">Cancel Ticket &amp; Process Refund</button>
+          `}
+        </div>
+      `;
+      if (t.status !== "CANCELLED") updateRefundPreview();
+    }
+
+    async function updateBoarding(pnr) {
+      const alertBox = document.getElementById("alertBox");
+      const station = document.getElementById("newBoarding").value;
+      const res = await fetch(`/api/tickets/${pnr}/boarding`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ boardingStation: station })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alertBox.textContent = data.error;
+        alertBox.className = "alert error";
+        return;
+      }
+      alertBox.textContent = `Boarding point updated to ${data.boardingStation}.`;
+      alertBox.className = "alert success";
+      loadTicket();
+      loadAllTickets();
+    }
+
+    async function cancelTicket(pnr) {
+      const alertBox = document.getElementById("alertBox");
+      const cancellationWindow = document.getElementById("cancelWindow").value;
+      const res = await fetch(`/api/tickets/${pnr}/cancel`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cancellationWindow })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alertBox.textContent = data.error;
+        alertBox.className = "alert error";
+        return;
+      }
+      alertBox.textContent = `Ticket ${data.pnr} cancelled! Fee: ₹${data.payment.cancellationFee.toFixed(2)} | Refund: ₹${data.payment.refundAmount.toFixed(2)} (${data.payment.refundId}).`;
+      alertBox.className = "alert success";
+      loadTicket();
+      loadAllTickets();
+    }
+
+    async function loadAllTickets() {
+      const res = await fetch("/api/tickets");
+      const list = await res.json();
+      const el = document.getElementById("allTickets");
+      if (!list.length) { el.innerHTML = "<p style='color:var(--muted);'>No bookings yet.</p>"; return; }
+      el.innerHTML = list.map(t => `
+        <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>${t.pnr} &bull; ${t.trainNumber}</strong>
+            <span class="status-${t.status}">${t.status}</span>
+          </div>
+          <div style="font-size:0.84rem; color:var(--muted); margin:4px 0;">
+            Boarding: ${t.boardingStation} | Fare: ₹${t.totalFare.toFixed(2)}
+            ${t.payment.refundId ? ` | Fee: ₹${t.payment.cancellationFee.toFixed(2)} | Refund: ₹${t.payment.refundAmount.toFixed(2)} (${t.payment.refundId})` : ""}
+          </div>
+          <button class="secondary" style="padding:4px 10px; font-size:0.8rem;" onclick="document.getElementById('pnrInput').value='${t.pnr}';loadTicket();">Select</button>
+        </div>
+      `).join("");
+    }
+
+    loadAllTickets();syncAuthNav();
+
+  
+    async function syncAuthNav() {
+      const res = await fetch("/api/auth/me", { cache: "no-store" });
+      const data = await res.json();
+      const slot = document.getElementById("authNavSlot");
+      if (!slot) return data;
+      const isProfilePage = window.location.pathname.startsWith("/profile");
+      const isLoginPage = window.location.pathname.startsWith("/login");
+      if (data.loggedIn) {
+        slot.innerHTML = `<a href="/profile" class="${isProfilePage ? 'active' : ''}">Profile (${data.user.fullName})</a><button type="button" class="danger" onclick="doLogout()" style="padding:7px 14px;font-size:0.86rem;">Logout</button>`;
+      } else {
+        slot.innerHTML = `<a href="/login" class="${isLoginPage ? 'active' : ''}" style="${isLoginPage ? '' : 'background:var(--primary);color:#fff;'}">Login</a>`;
+      }
+      return data;
+    }
+    async function doLogout(e) {
+      if (e) e.preventDefault();
+      await fetch("/api/auth/logout", { method: "POST" });
+      window.location.href = "/";
+    }
+    syncAuthNav();
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RailReserve — Home Menu</title>
+  <style>
+    :root {
+      --bg: #0f172a; --surface: #1e293b; --surface-alt: #263349;
+      --border: #334155; --text: #f8fafc; --muted: #94a3b8;
+      --primary: #3b82f6; --primary-hover: #2563eb;
+      --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5; padding: 20px;
+    }
+    .container { max-width: 1160px; margin: 0 auto; }
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; padding: 14px 20px; margin-bottom: 24px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    }
+    .brand { font-size: 1.25rem; font-weight: 700; color: var(--text); text-decoration: none; }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; padding: 8px 13px;
+      border-radius: 8px; font-size: 0.88rem; font-weight: 600; transition: 0.15s;
+    }
+    .nav-links a:hover { background: var(--surface-alt); color: var(--text); }
+    .nav-links a.active { background: var(--primary); color: #fff; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px; margin-bottom: 20px;
+    }
+    .card h2 { font-size: 1.2rem; margin-bottom: 6px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .stat-card .label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-card .value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+    button, .btn {
+      display: inline-block; padding: 10px 16px; border: none; border-radius: 8px;
+      background: var(--primary); color: #fff; font-weight: 600; cursor: pointer;
+      font-size: 0.9rem; text-decoration: none; text-align: center;
+    }
+    button:hover, .btn:hover { background: var(--primary-hover); }
+    button.danger { background: var(--danger); }
+    .menu-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .menu-card h3 { font-size: 1.15rem; }
+    .menu-card p { color: var(--muted); font-size: 0.9rem; }
+    .auth-banner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar">
+      <a class="brand" href="/">RailReserve</a>
+      <div class="nav-links">
+        <a href="/" class="active">Home Menu</a>
+        <a href="/search">Train &amp; Seat Search</a>
+        <a href="/book">Book &amp; Pay</a>
+        <a href="/status">PNR &amp; Live Status</a>
+        <a href="/cancel">Cancel &amp; Refund</a>
+        <span id="authNavSlot" style="display:flex;gap:8px;"></span>
+      </div>
+    </nav>
+
+    <div class="card auth-banner" id="authBanner">
+      <div>
+        <h2>Railway Reservation System</h2>
+        <p style="color:var(--muted);" id="authSubtitle">Checking session...</p>
+      </div>
+      <div id="authActions"></div>
+    </div>
+
+    <section class="stats-grid">
+      <div class="stat-card"><div class="label">Active Trains</div><div class="value" id="statTrains">-</div></div>
+      <div class="stat-card"><div class="label">Confirmed Seats Free</div><div class="value" id="statSeats">-</div></div>
+      <div class="stat-card"><div class="label">Confirmed Tickets</div><div class="value" id="statConfirmed">-</div></div>
+      <div class="stat-card"><div class="label">RAC / Waitlist</div><div class="value" id="statRacWl">-</div></div>
+    </section>
+
+    <div class="grid-2">
+      <div class="menu-card">
+        <div>
+          <h3>1. Train &amp; Seat Search</h3>
+          <p>Check availability and fares (Sleeper ₹200–₹500, +₹500 per higher class) by route, date, and travel class.</p>
+        </div>
+        <a class="btn" href="/search">Open Train Search &rarr;</a>
+      </div>
+      <div class="menu-card">
+        <div>
+          <h3>2. Booking &amp; PNR Generation</h3>
+          <p>Reserve berths or RAC/Waitlist slots, choose boarding point, process payment (UPI/Card/NetBanking), and generate a PNR.</p>
+        </div>
+        <a class="btn" href="/book">Open Booking Page &rarr;</a>
+      </div>
+      <div class="menu-card">
+        <div>
+          <h3>3. Status &amp; Live Tracking</h3>
+          <p>Track PNR status (CNF, RAC, GNWL, RLWL, PQWL, TQWL) and monitor live train running status across stations.</p>
+        </div>
+        <a class="btn" href="/status">Open Status &amp; Tracking &rarr;</a>
+      </div>
+      <div class="menu-card">
+        <div>
+          <h3>4. Cancellations &amp; Refunds</h3>
+          <p>Modify your boarding point, view time-based cancellation fees, cancel tickets, and process instant refunds.</p>
+        </div>
+        <a class="btn" href="/cancel">Open Cancellations &amp; Refunds &rarr;</a>
+      </div>
+      <div class="menu-card" id="accountCard">
+        <div>
+          <h3 id="accountTitle">5. Account &amp; Saved Profile</h3>
+          <p id="accountDesc">Login or register to enter your saved passenger profile and manage your details.</p>
+        </div>
+        <a class="btn" id="accountBtn" href="/login">Login / Register &rarr;</a>
+      </div>
+    </div>
+  </div>
+  <script>async function initHome() {
+      const auth = await syncAuthNav();
+      if (auth.loggedIn) {
+        document.getElementById("authSubtitle").textContent = "Logged in as " + auth.user.fullName + " (" + auth.user.email + ")";
+        document.getElementById("authActions").innerHTML = `<a class="btn" href="/profile">Open Saved Profile</a> <button class="danger" onclick="doLogout()" style="margin-left:8px;">Logout</button>`;
+        document.getElementById("accountTitle").textContent = "5. My Saved Profile";
+        document.getElementById("accountDesc").textContent = "View or update your saved profile, preferred travel class, and recent bookings.";
+        document.getElementById("accountBtn").textContent = "Open Saved Profile →";
+        document.getElementById("accountBtn").href = "/profile";
+      } else {
+        document.getElementById("authSubtitle").textContent = "No one is currently logged in (Guest Home Menu).";
+        document.getElementById("authActions").innerHTML = `<a class="btn" href="/login">Login / Register</a>`;
+      }
+      const s = await fetch("/api/stats").then(r => r.json());
+      document.getElementById("statTrains").textContent = s.totalTrains;
+      document.getElementById("statSeats").textContent = s.totalAvailableSeats;
+      document.getElementById("statConfirmed").textContent = s.confirmedBookings;
+      document.getElementById("statRacWl").textContent = s.racOrWlBookings;
+    }
+    initHome();
+  
+    async function syncAuthNav() {
+      const res = await fetch("/api/auth/me", { cache: "no-store" });
+      const data = await res.json();
+      const slot = document.getElementById("authNavSlot");
+      if (!slot) return data;
+      const isProfilePage = window.location.pathname.startsWith("/profile");
+      const isLoginPage = window.location.pathname.startsWith("/login");
+      if (data.loggedIn) {
+        slot.innerHTML = `<a href="/profile" class="${isProfilePage ? 'active' : ''}">Profile (${data.user.fullName})</a><button type="button" class="danger" onclick="doLogout()" style="padding:7px 14px;font-size:0.86rem;">Logout</button>`;
+      } else {
+        slot.innerHTML = `<a href="/login" class="${isLoginPage ? 'active' : ''}" style="${isLoginPage ? '' : 'background:var(--primary);color:#fff;'}">Login</a>`;
+      }
+      return data;
+    }
+    async function doLogout(e) {
+      if (e) e.preventDefault();
+      await fetch("/api/auth/logout", { method: "POST" });
+      window.location.href = "/";
+    }
+    syncAuthNav();
+
+  </script>
+</body>
+</html>

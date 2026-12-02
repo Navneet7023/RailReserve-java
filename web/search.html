@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RailReserve — Train &amp; Seat Search</title>
+  <style>
+    :root {
+      --bg: #0f172a; --surface: #1e293b; --surface-alt: #263349;
+      --border: #334155; --text: #f8fafc; --muted: #94a3b8;
+      --primary: #3b82f6; --primary-hover: #2563eb;
+      --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5; padding: 20px;
+    }
+    .container { max-width: 1160px; margin: 0 auto; }
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; padding: 14px 20px; margin-bottom: 24px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    }
+    .brand { font-size: 1.25rem; font-weight: 700; color: var(--text); text-decoration: none; }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; padding: 8px 13px;
+      border-radius: 8px; font-size: 0.88rem; font-weight: 600; transition: 0.15s;
+    }
+    .nav-links a:hover { background: var(--surface-alt); color: var(--text); }
+    .nav-links a.active { background: var(--primary); color: #fff; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px; margin-bottom: 20px;
+    }
+    .card h2 { font-size: 1.2rem; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .stat-card .label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-card .value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.92rem;
+    }
+    button, .btn {
+      display: inline-block; padding: 10px 16px; border: none; border-radius: 8px;
+      background: var(--primary); color: #fff; font-weight: 600; cursor: pointer;
+      font-size: 0.9rem; text-decoration: none; text-align: center;
+    }
+    button:hover, .btn:hover { background: var(--primary-hover); }
+    button.secondary, .btn.secondary { background: var(--surface-alt); border: 1px solid var(--border); }
+    button.danger { background: var(--danger); }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 5px; }
+    .pill {
+      display: inline-block; font-size: 0.78rem; padding: 4px 10px; border-radius: 6px;
+      background: rgba(15,23,42,0.7); border: 1px solid var(--border); margin-right: 6px; margin-top: 4px;
+    }
+    .alert { padding: 12px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 0.9rem; display: none; }
+    .alert.error { display: block; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5; }
+    .alert.success { display: block; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); color: #6ee7b7; }
+    .status-CONFIRMED { color: var(--success); font-weight: 700; }
+    .status-RAC { color: var(--warning); font-weight: 700; }
+    .status-WAITLISTED { color: #fb923c; font-weight: 700; }
+    .status-CANCELLED { color: var(--danger); font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 8px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+
+    .search-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .train-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar">
+      <a class="brand" href="/">RailReserve</a>
+      <div class="nav-links">
+        <a href="/">Home Menu</a>
+        <a href="/search" class="active">Train &amp; Seat Search</a>
+        <a href="/book">Book &amp; Pay</a>
+        <a href="/status">PNR &amp; Live Status</a>
+        <a href="/cancel">Cancel &amp; Refund</a>
+        <span id="authNavSlot" style="display:flex;gap:8px;"></span>
+      </div>
+    </nav>
+
+    <div class="card">
+      <h2>Train &amp; Seat Search</h2>
+      <div class="search-grid">
+        <div class="form-group"><label>From Station</label><input type="text" id="src" placeholder="e.g. Mumbai" /></div>
+        <div class="form-group"><label>To Station</label><input type="text" id="dst" placeholder="e.g. New Delhi" /></div>
+        <div class="form-group"><label>Journey Date</label><input type="date" id="jdate" /></div>
+        <div class="form-group"><label>Travel Class</label>
+          <select id="cls">
+            <option value="">All Classes</option>
+            <option value="SL">Sleeper (SL)</option>
+            <option value="AC_3">AC 3-Tier (3A)</option>
+            <option value="AC_1">AC First Class (1A)</option>
+          </select>
+        </div>
+      </div>
+      <button onclick="searchTrains()">Search Trains</button>
+      <button class="secondary" onclick="resetFilters()" style="margin-left:8px;">Reset</button>
+    </div>
+
+    <div class="card">
+      <h2>Available Trains, Fares &amp; Availability</h2>
+      <div id="results">Loading trains...</div>
+    </div>
+  </div>
+  <script>
+    const d = new Date(); d.setDate(d.getDate() + 1);
+    document.getElementById("jdate").value = d.toISOString().split("T")[0];
+
+    async function searchTrains() {
+      const src = encodeURIComponent(document.getElementById("src").value.trim());
+      const dst = encodeURIComponent(document.getElementById("dst").value.trim());
+      const cls = encodeURIComponent(document.getElementById("cls").value);
+      const jdate = encodeURIComponent(document.getElementById("jdate").value);
+      const res = await fetch(`/api/trains?source=${src}&destination=${dst}&coachType=${cls}`);
+      const trains = await res.json();
+      const el = document.getElementById("results");
+      if (!trains.length) {
+        el.innerHTML = "<p style='color:var(--muted);'>No trains matched your route/class filter.</p>";
+        return;
+      }
+      el.innerHTML = trains.map(t => `
+        <div class="train-card">
+          <div>
+            <strong>${t.trainNumber} &bull; ${t.trainName}</strong>
+            <div style="color:var(--muted); font-size:0.88rem; margin:4px 0;">
+              ${t.source} (${t.departureTime}) &rarr; ${t.destination} (${t.arrivalTime}) &bull; ${t.distanceKm} km
+            </div>
+            <div>
+              <span class="pill">SL: ₹${t.fares.SL} &bull; ${t.availability.SL} CNF / ${t.racAvailability.SL} RAC</span>
+              <span class="pill">3A: ₹${t.fares.AC_3} &bull; ${t.availability.AC_3} CNF / ${t.racAvailability.AC_3} RAC</span>
+              <span class="pill">1A: ₹${t.fares.AC_1} &bull; ${t.availability.AC_1} CNF / ${t.racAvailability.AC_1} RAC</span>
+            </div>
+          </div>
+          <a class="btn" href="/book?train=${t.trainNumber}&date=${jdate}&cls=${cls || 'SL'}">Book This Train</a>
+        </div>
+      `).join("");
+    }
+    function resetFilters() {
+      document.getElementById("src").value = "";
+      document.getElementById("dst").value = "";
+      document.getElementById("cls").value = "";
+      searchTrains();
+    }
+    searchTrains();syncAuthNav();
+
+  
+    async function syncAuthNav() {
+      const res = await fetch("/api/auth/me", { cache: "no-store" });
+      const data = await res.json();
+      const slot = document.getElementById("authNavSlot");
+      if (!slot) return data;
+      const isProfilePage = window.location.pathname.startsWith("/profile");
+      const isLoginPage = window.location.pathname.startsWith("/login");
+      if (data.loggedIn) {
+        slot.innerHTML = `<a href="/profile" class="${isProfilePage ? 'active' : ''}">Profile (${data.user.fullName})</a><button type="button" class="danger" onclick="doLogout()" style="padding:7px 14px;font-size:0.86rem;">Logout</button>`;
+      } else {
+        slot.innerHTML = `<a href="/login" class="${isLoginPage ? 'active' : ''}" style="${isLoginPage ? '' : 'background:var(--primary);color:#fff;'}">Login</a>`;
+      }
+      return data;
+    }
+    async function doLogout(e) {
+      if (e) e.preventDefault();
+      await fetch("/api/auth/logout", { method: "POST" });
+      window.location.href = "/";
+    }
+    syncAuthNav();
+
+  </script>
+</body>
+</html>
